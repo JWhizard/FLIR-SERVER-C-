@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FLIR System V2</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Navigation Sidebar -->
+    <nav class="sidebar">
+      <div class="brand">
+        <div class="logo-icon">◉</div>
+        <span>FLIR<span class="highlight">SYS</span></span>
+      </div>
+      
+      <ul class="nav-links">
+        <li><button class="nav-btn active" data-target="view-dashboard">Dashboard</button></li>
+        <li><button class="nav-btn" data-target="view-camera">Live Control</button></li>
+        <li><button class="nav-btn" data-target="view-settings">System</button></li>
+      </ul>
+
+      <div class="recording-control">
+        <button id="record-btn" class="record-btn stopped">Start Recording</button>
+        <div class="recording-status" id="recording-status-text">Ready</div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="theme-toggle-btn" id="theme-toggle" title="Toggle Light/Dark Mode">
+          <span>☀/☾</span> Theme
+        </button>
+
+        <div class="sys-status-mini">
+          <div class="status-dot" id="global-status-dot"></div>
+          <span id="global-status-text">SYSTEM ONLINE</span>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="content">
+      
+      <!-- VIEW: DASHBOARD -->
+      <section id="view-dashboard" class="view active">
+        <header class="view-header">
+          <h2>Overview</h2>
+          <div class="timestamp" id="dashboard-clock">--:--:--</div>
+        </header>
+
+        <div class="dashboard-grid">
+          <div class="cam-preview">
+            <div class="cam-header">
+              <span>RGB Stream</span>
+              <span class="badge" id="dash-rgb-status">LIVE</span>
+            </div>
+            <div class="frame-container">
+              <img id="dash-rgb-frame" src="" alt="RGB Preview">
+            </div>
+          </div>
+
+          <div class="cam-preview">
+            <div class="cam-header">
+              <span>Thermal Stream</span>
+              <span class="badge" id="dash-thermal-status">LIVE</span>
+            </div>
+            <div class="frame-container">
+              <img id="dash-thermal-frame" src="" alt="Thermal Preview">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: LIVE CONTROL -->
+      <section id="view-camera" class="view">
+        <header class="view-header">
+          <h2>Live Control</h2>
+          <div class="cam-selector">
+            <button class="cam-switch active" data-cam="rgb">RGB</button>
+            <button class="cam-switch" data-cam="thermal">THERMAL</button>
+          </div>
+        </header>
+
+        <div class="control-layout">
+          <div class="main-viewport">
+            <img id="main-live-feed" src="" alt="Main Feed">
+            <div class="overlay-controls">
+               <!-- Overlay info if needed -->
+            </div>
+          </div>
+
+          <div class="ptz-panel">
+            <h3>PTZ Controls</h3>
+            <p class="instruction">
+              Drag joystick to move.<br>
+              Further = Faster.<br>
+              <br>
+              Keyboard: Arrows / WASD<br>
+              Shift + Key = Fast
+            </p>
+            
+            <!-- ANALOG JOYSTICK -->
+            <div class="joystick-container" id="joystick-zone">
+              <div class="joystick-guide guide-up">▲</div>
+              <div class="joystick-guide guide-left">◀</div>
+              <div class="joystick-guide guide-right">▶</div>
+              <div class="joystick-guide guide-down">▼</div>
+              <div class="joystick-handle" id="joystick-handle"></div>
+            </div>
+
+            <div class="zoom-panel">
+              <div class="zoom-slider-container" id="zoom-zone">
+                <div class="zoom-guide guide-top">+</div>
+                <div class="zoom-guide guide-bottom">-</div>
+                <div class="zoom-handle" id="zoom-handle"></div>
+              </div>
+              <span class="label">ZOOM</span>
+            </div>
+
+            <!-- Manual PTZ Input Section -->
+            <div class="ptz-manual-section">
+              <h4>Manual Position</h4>
+              <div class="ptz-input-row">
+                <label for="ptz-pan-input">Pan:</label>
+                <input type="number" id="ptz-pan-input" class="ptz-input" step="0.1" min="0" max="360" placeholder="0-360">
+                <span class="ptz-unit">°</span>
+                <button id="ptz-pan-set" class="ptz-set-btn">Set</button>
+              </div>
+              <div class="ptz-input-row">
+                <label for="ptz-tilt-input">Tilt:</label>
+                <input type="number" id="ptz-tilt-input" class="ptz-input" step="0.1" min="-90" max="109" placeholder="-90 to 109">
+                <span class="ptz-unit">°</span>
+                <button id="ptz-tilt-set" class="ptz-set-btn">Set</button>
+              </div>
+              <div class="ptz-input-row">
+                <label for="ptz-zoom-input">Zoom:</label>
+                <input type="number" id="ptz-zoom-input" class="ptz-input" step="0.1" min="1" max="32" placeholder="1-32">
+                <span class="ptz-unit">x</span>
+                <button id="ptz-zoom-set" class="ptz-set-btn">Set</button>
+              </div>
+              <button id="ptz-refresh" class="ptz-refresh-btn">Refresh Values</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: SYSTEM SETTINGS -->
+      <section id="view-settings" class="view">
+        <header class="view-header">
+          <h2>System Status</h2>
+          <button id="force-refresh-btn">Refresh Data</button>
+        </header>
+
+        <div class="settings-grid">
+    <div class="card" id="recording-config">
+      <h3>Recording Configuration</h3>
+      <div class="metric-row" style="display: block;">
+        <label for="recording-path-input" class="metric-label" style="margin-bottom: 0.5rem; display: block;">Base Directory:</label>
+        <div style="display: flex; gap: 0.5rem;">
+          <input type="text" id="recording-path-input" class="form-input" style="flex: 1;" placeholder="/path/to/data">
+          <button id="set-path-btn" class="btn-primary">Set</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="system-info">
+      <h3>System Info</h3>
+      <div class="metric-row">
+        <span class="metric-label">CPU:</span>
+        <span class="metric-value" id="cpu-usage">--%</span>
+        <div class="progress-bar-container">
+          <div class="progress-bar" id="cpu-bar"></div>
+        </div>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">RAM:</span>
+        <span class="metric-value" id="ram-usage">--%</span>
+        <div class="progress-bar-container">
+          <div class="progress-bar" id="ram-bar"></div>
+        </div>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">SWAP:</span>
+        <span class="metric-value" id="swap-usage">--%</span>
+        <div class="progress-bar-container">
+          <div class="progress-bar" id="swap-bar"></div>
+        </div>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">CPU Temp:</span>
+        <span class="metric-value" id="cpu-temp">--°C</span>
+      </div>
+      <div class="metric-row">
+        <span class="metric-label">Uptime:</span>
+        <span class="metric-value" id="uptime">--</span>
+      </div>
+
+      <div class="sub-section" id="core-cpu-section">
+        <h4>Core Usage</h4>
+        <table id="core-cpu-table"></table>
+      </div>
+
+      <div class="sub-section" id="disk-section">
+        <h4>Disk Usage</h4>
+        <table id="disk-usage-table"></table>
+      </div>
+
+      <div class="sub-section" id="io-section">
+        <h4>Disk I/O</h4>
+        <table id="disk-io-table"></table>
+      </div>
+
+      <div class="sub-section" id="network-section">
+        <h4>Network I/O</h4>
+        <table id="network-io-table"></table>
+      </div>
+    </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
